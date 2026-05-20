@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --navy:#1B2E6B;--blue:#2B4EBF;--green:#5C7A3E;
+  --green-bg:#EEF3E8;--bg:#fff;--bg2:#f7f8fc;
+  --txt:#1a1a2e;--txt2:#5a6080;--txt3:#8a90a8;
+  --border:#e2e6f0;--r:14px;--rs:10px;
+}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#e8eaf2;display:flex;justify-content:center;padding:20px;min-height:100vh}
+#phone{width:390px;min-height:844px;background:var(--bg);border-radius:44px;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.2);position:relative;display:flex;flex-direction:column}
+.screen{display:none;flex-direction:column;flex:1;overflow:hidden}
+.screen.active{display:flex}
+.sb{display:flex;justify-content:space-between;align-items:center;padding:14px 24px 0;font-size:12px;font-weight:600;color:var(--txt);flex-shrink:0}
+.sb.w{color:#fff}
+.scr{flex:1;overflow-y:auto;overflow-x:hidden}
+.scr::-webkit-scrollbar{display:none}
+.topbar{display:flex;align-items:center;padding:10px 16px;flex-shrink:0;gap:8px}
+.back{width:34px;height:34px;border-radius:50%;background:var(--bg2);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0}
+.back.w{background:rgba(255,255,255,.2);border-color:rgba(255,255,255,.3)}
+.tbtitle{font-size:15px;font-weight:700;color:var(--txt);flex:1;text-align:center;margin-right:34px}
+.tbtitle.w{color:#fff}
+.hero{height:190px;background:url('https://images.unsplash.com/photo-1436491865332-7a61a109cc05?w=600&q=70') center/cover;position:relative;flex-shrink:0}
+.hov{position:absolute;inset:0;background:rgba(27,46,107,.62)}
+.hc{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;padding:16px 20px}
+.htitle{font-size:20px;font-weight:700;color:#fff}
+.hsub{font-size:12px;color:rgba(255,255,255,.8);font-style:italic;margin-top:3px}
+.btn{display:block;width:100%;padding:14px;border-radius:var(--r);font-size:14px;font-weight:600;border:none;cursor:pointer;text-align:center;transition:opacity .15s}
+.btn:active{opacity:.82}
+.btn-navy{background:var(--navy);color:#fff}
+.btn-green{background:var(--green);color:#fff}
+.btn-og{background:transparent;border:1.5px solid var(--green);color:var(--green)}
+.btn-gray{background:#e8eaf0;color:var(--txt)}
+.btn-red{background:#B91C1C;color:#fff}
+.fl{margin-bottom:13px}
+.flb{font-size:10px;font-weight:700;color:var(--txt2);margin-bottom:4px;letter-spacing:.5px;text-transform:uppercase}
+.fi,.fs,.ft{width:100%;padding:11px 13px;border:1.5px solid var(--border);border-radius:var(--rs);font-size:14px;color:var(--txt);background:var(--bg);outline:none;font-family:inherit}
+.fi:focus,.fs:focus{border-color:var(--blue)}
+.fs{appearance:none;cursor:pointer;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%238a90a8' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 11px center}
+.ft{resize:none;height:70px}
+.iico{position:relative}
+.iico-sym{position:absolute;left:11px;top:50%;transform:translateY(-50%);font-size:13px;pointer-events:none}
+.iico .fi{padding-left:30px}
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.cb{display:flex;align-items:center;justify-content:space-between;padding:13px 15px;border:1.5px solid var(--border);border-radius:var(--r);margin-bottom:9px;cursor:pointer;background:#fff;font-size:14px;color:var(--txt);font-weight:500}
+.cb.sel{border-color:var(--green);background:var(--green-bg);color:var(--green)}
+.chk{width:19px;height:19px;border-radius:50%;border:1.5px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;flex-shrink:0}
+.cb.sel .chk{background:var(--green);border-color:var(--green);color:#fff}
+.dots{display:flex;align-items:center;justify-content:center;margin-bottom:22px}
+.sd{width:26px;height:26px;border-radius:50%;border:1.5px solid var(--green);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:var(--green);background:#fff}
+.sd.done{background:var(--green);color:#fff}
+.sd.active{background:var(--navy);color:#fff;border-color:var(--navy)}
+.sl{height:1.5px;width:20px;background:var(--green-bg)}
+.caltog{display:flex;background:var(--bg2);border-radius:var(--rs);padding:3px;margin-bottom:11px}
+.caltab{flex:1;padding:7px;border-radius:8px;text-align:center;font-size:12px;font-weight:600;color:var(--txt3);cursor:pointer}
+.caltab.active{background:#fff;color:var(--green)}
+.calh{display:flex;align-items:center;justify-content:space-between;padding:0 3px 9px}
+.calh span{font-size:13px;font-weight:600;color:var(--txt)}
+.caln{width:25px;height:25px;border-radius:50%;background:var(--bg2);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:13px;color:var(--txt)}
+.calg{display:grid;grid-template-columns:repeat(7,1fr);gap:1px;text-align:center}
+.cdow{font-size:9px;font-weight:700;color:var(--txt3);padding:2px 0;text-transform:uppercase}
+.cday{height:32px;display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--txt);cursor:pointer;border-radius:50%}
+.cday:hover{background:var(--green-bg)}
+.cday.other{color:var(--txt3)}
+.cday.sel{background:var(--green);color:#fff;font-weight:700}
+.cday.rng{background:var(--green-bg);color:var(--green);border-radius:0}
+.avt{width:36px;height:36px;border-radius:50%;background:var(--navy);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:#fff;flex-shrink:0}
+.sbar-home{margin:0 20px 13px;display:flex;align-items:center;gap:8px;padding:10px 13px;border:1.5px solid var(--border);border-radius:var(--r);background:var(--bg2)}
+.qtiles{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;padding:0 20px 13px}
+.tile{background:var(--navy);border-radius:var(--rs);padding:9px 3px;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer}
+.tile span{font-size:10px;color:rgba(255,255,255,.85);font-weight:500}
+.aib{margin:0 20px 13px;border-radius:var(--r);overflow:hidden;height:96px;cursor:pointer;background:var(--navy);position:relative}
+.aib-bg{position:absolute;inset:0;background:url('https://images.unsplash.com/photo-1436491865332-7a61a109cc05?w=600&q=60') center/cover;opacity:.35}
+.aib-c{position:relative;padding:13px 15px;display:flex;align-items:center;justify-content:space-between;height:100%}
+.stitle{font-size:14px;font-weight:700;color:var(--txt);padding:0 20px 9px}
+.erow{display:flex;gap:9px;padding:0 20px 13px;overflow-x:auto;scrollbar-width:none}
+.erow::-webkit-scrollbar{display:none}
+.ec{flex-shrink:0;width:115px;height:82px;border-radius:var(--rs);overflow:hidden;position:relative;cursor:pointer}
+.ecl{position:absolute;bottom:6px;left:7px;color:#fff;font-size:10px;font-weight:600;line-height:1.2}
+.tcard{margin:0 20px 9px;background:var(--bg);border:1px solid var(--border);border-radius:var(--r);overflow:hidden;cursor:pointer}
+.tcimg{height:75px;position:relative}
+.tcbody{padding:10px 12px}
+.tctitle{font-size:13px;font-weight:700;color:var(--txt);margin-bottom:1px}
+.tcmeta{font-size:11px;color:var(--txt3)}
+.pill{display:inline-block;font-size:10px;padding:2px 8px;border-radius:20px;margin-top:5px;font-weight:600}
+.pg{background:var(--green-bg);color:var(--green)}
+.pn{background:#EEF0F8;color:var(--navy)}
+.po{background:#FEF3E2;color:#B45309}
+.pr{background:#FEECEC;color:#B91C1C}
+.bnav{display:flex;border-top:1px solid var(--border);padding:8px 0 22px;background:var(--bg);flex-shrink:0}
+.ni{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;padding:3px 0}
+.ni svg{width:19px;height:19px;color:var(--txt3)}
+.ni.active svg{color:var(--navy)}
+.ni span{font-size:9px;color:var(--txt3);font-weight:500}
+.ni.active span{color:var(--navy);font-weight:700}
+.nfab{width:46px;height:46px;border-radius:50%;background:var(--blue);display:flex;align-items:center;justify-content:center;margin-top:-16px;cursor:pointer;box-shadow:0 4px 12px rgba(43,78,191,.4);flex-shrink:0}
+.shbg{position:absolute;inset:0;background:rgba(0,0,0,.5);display:flex;flex-direction:column;justify-content:flex-end;z-index:50}
+.shin{background:var(--bg);border-radius:22px 22px 0 0;padding:14px 20px 34px}
+.shh{width:34px;height:4px;background:var(--border);border-radius:2px;margin:0 auto 14px}
+.modalbg{position:absolute;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:flex-end;z-index:70}
+.modalc{background:var(--bg);border-radius:22px 22px 0 0;padding:22px 20px 36px;width:100%}
+.apbanner{margin:0 20px 12px;border:1px solid #F59E0B;border-radius:var(--rs);padding:11px 13px;display:flex;gap:9px;align-items:flex-start;cursor:pointer}
+.apbanner.ok{background:var(--green-bg);border-color:var(--green)}
+.apbanner.wait{background:#FEF3E2}
+.nitem{margin:0 20px 9px;background:var(--bg);border:1px solid var(--border);border-radius:var(--r);padding:13px;display:flex;gap:11px;align-items:flex-start}
+.nico{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0}
+.spin{width:34px;height:34px;border:3px solid var(--green-bg);border-top-color:var(--green);border-radius:50%;animation:sp 1s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.sucov{position:absolute;inset:0;background:rgba(255,255,255,.96);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:60;padding:32px 22px;text-align:center}
+.hidden{display:none!important}
+.divider{height:1px;background:var(--border);margin:6px 0 13px}
+</style>
+</head>
+<body>
+<div id="phone">
+
+<!-- LANDING -->
+<div id="s-landing" class="screen active">
+  <div style="flex:1;display:flex;flex-direction:column;overflow:hidden">
+    <div style="flex:1;position:relative;min-height:0;background:#0A1550">
+      <img src="https://images.unsplash.com/photo-1488085061387-422e29b40080?w=700&q=70"
+        style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center"
+        onerror="this.style.display='none'">
+      <div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,21,80,.5) 0%,rgba(10,21,80,.1) 40%,rgba(10,21,80,.1) 60%,#0A1550 100%)"></div>
+    </div>
+    <div style="background:#0A1550;padding:26px 24px 38px;flex-shrink:0">
+      <div style="margin-bottom:14px">
+        <div style="font-size:22px;font-weight:800;color:#fff;letter-spacing:-.3px">Race Roster Travel</div>
+        <div style="font-size:12px;color:rgba(255,255,255,.45);margin-top:3px">Work travel, simplified</div>
+      </div>
+      <div style="font-size:13px;color:rgba(255,255,255,.6);line-height:1.6;margin-bottom:22px">AI-powered itineraries, team approvals and budget tracking — built for your team.</div>
+      <button onclick="showScreen('s-start')" style="display:block;width:100%;padding:15px;background:#fff;color:#0A1550;font-size:15px;font-weight:800;border:none;border-radius:50px;cursor:pointer;letter-spacing:.2px;margin-bottom:13px">Get Started</button>
+      <div style="text-align:center;font-size:11px;color:rgba(255,255,255,.25);letter-spacing:.3px">Powered by ASICS Apps</div>
+    </div>
+  </div>
+</div>
+
+<!-- GET STARTED -->
+<div id="s-start" class="screen">
+  <div class="sb"><span>9:41</span></div>
+  <div style="height:210px;background:url('https://images.unsplash.com/photo-1488085061387-422e29b40080?w=700&q=70') center/cover;position:relative;flex-shrink:0">
+    <div style="position:absolute;inset:0;background:rgba(27,46,107,.65)"></div>
+    <div style="position:absolute;inset:0;padding:22px;display:flex;flex-direction:column;justify-content:flex-end">
+      <div style="font-size:24px;font-weight:800;color:#fff;line-height:1.2;margin-bottom:5px">Race Roster Travel,<br>plan your next trip</div>
+      <div style="font-size:12px;color:rgba(255,255,255,.8)">AI-powered work travel for your team</div>
+    </div>
+  </div>
+  <div class="scr" style="padding:22px 20px 0">
+    <div style="font-size:16px;font-weight:700;color:var(--txt);margin-bottom:4px">Who are you?</div>
+    <div style="font-size:12px;color:var(--txt3);margin-bottom:15px">Select your name to get started</div>
+    <div class="fl">
+      <div class="flb">Team Member</div>
+      <select class="fs" id="sel-member" onchange="onMemberChange()">
+        <option value="">Select your name...</option>
+        <option>Amanda</option><option>Belinda</option><option>Ben</option>
+        <option>Craig</option><option>Les</option><option>Matt Hilton</option>
+        <option>Mikel</option><option>Paul</option><option>Sarah</option>
+        <option>Stacey</option><option>Tom</option>
+      </select>
+    </div>
+    <div id="triptype-sec" class="hidden">
+      <div class="divider"></div>
+      <div style="font-size:13px;font-weight:600;color:var(--txt);margin-bottom:11px">How are you travelling?</div>
+      <div class="cb" id="ct-solo" onclick="selTripType('solo')"><span>👤 &nbsp;Solo trip</span><div class="chk"></div></div>
+      <div class="cb" id="ct-team" onclick="selTripType('team')"><span>👥 &nbsp;Team trip</span><div class="chk"></div></div>
+    </div>
+  </div>
+  <div style="padding:0 20px 34px;flex-shrink:0">
+    <button class="btn btn-navy" id="go-btn" onclick="goHome()" disabled style="opacity:.4">Get Started →</button>
+  </div>
+</div>
+
+<!-- HOME -->
+<div id="s-home" class="screen">
+  <div class="sb"><span>9:41</span></div>
+  <div class="scr">
+    <div style="padding:14px 20px 10px;display:flex;align-items:center;justify-content:space-between">
+      <div style="display:flex;align-items:center;gap:9px">
+        <div class="avt" id="h-avt">S</div>
+        <div>
+          <div style="font-size:14px;font-weight:700;color:var(--txt)" id="h-name">Sarah</div>
+          <div style="font-size:11px;color:var(--txt3)" id="h-team">Oceania Team</div>
+        </div>
+      </div>
+      <div style="width:32px;height:32px;border-radius:50%;background:var(--bg2);display:flex;align-items:center;justify-content:center;cursor:pointer;position:relative" onclick="showScreen('s-notifs')">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        <div id="nbadge" style="position:absolute;top:3px;right:3px;width:7px;height:7px;border-radius:50%;background:#E24B4A;border:1.5px solid #fff;display:none"></div>
+      </div>
+    </div>
+    <div class="sbar-home">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--txt3)" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+      <span style="font-size:13px;color:var(--txt3)">Search events, destinations...</span>
+    </div>
+    <div class="qtiles">
+      <div class="tile"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span>Hotels</span></div>
+      <div class="tile"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M17.8 19.2L16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.1z"/></svg><span>Flights</span></div>
+      <div class="tile"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/></svg><span>Events</span></div>
+      <div class="tile"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M3 11l19-9-9 19-2-8-8-2z"/></svg><span>Food</span></div>
+    </div>
+    <div class="aib" onclick="showScreen('s-ai-info')">
+      <div class="aib-bg"></div>
+      <div class="aib-c">
+        <div>
+          <div style="font-size:16px;font-weight:700;color:#fff;margin-bottom:2px">AI Travel Request</div>
+          <div style="font-size:11px;color:rgba(255,255,255,.75)">Plan your next work trip with AI</div>
+        </div>
+        <div style="background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.4);color:#fff;font-size:11px;padding:7px 12px;border-radius:20px;font-weight:600;white-space:nowrap">Try Now</div>
+      </div>
+    </div>
+    <div id="ap-banner" class="hidden"></div>
+    <div class="stitle">Upcoming Events</div>
+    <div class="erow">
+      <div class="ec" style="background:url('https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=200&q=50') center/cover">
+        <div style="position:absolute;inset:0;background:linear-gradient(180deg,transparent 30%,rgba(0,0,0,.65))"></div>
+        <div class="ecl">Gold Coast<br>Marathon</div>
+      </div>
+      <div class="ec" style="background:url('https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=200&q=50') center/cover">
+        <div style="position:absolute;inset:0;background:linear-gradient(180deg,transparent 30%,rgba(0,0,0,.65))"></div>
+        <div class="ecl">TCS Sydney<br>Marathon</div>
+      </div>
+      <div class="ec" style="background:url('https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=200&q=50') center/cover">
+        <div style="position:absolute;inset:0;background:linear-gradient(180deg,transparent 30%,rgba(0,0,0,.65))"></div>
+        <div class="ecl">AMPSEA<br>Conference</div>
+      </div>
+      <div class="ec" style="background:url('https://images.unsplash.com/photo-1530549387789-4c1017266635?w=200&q=50') center/cover">
+        <div style="position:absolute;inset:0;background:linear-gradient(180deg,transparent 30%,rgba(0,0,0,.65))"></div>
+        <div class="ecl">Melbourne<br>Marathon</div>
+      </div>
+    </div>
+    <div class="stitle">My Trips</div>
+    <div id="home-trips">
+      <div style="margin:0 20px 20px;text-align:center;padding:18px;background:var(--bg2);border-radius:var(--r);color:var(--txt3);font-size:12px">No trips yet — tap + to create one</div>
+    </div>
+  </div>
+  <div class="bnav">
+    <div class="ni active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg><span>Discover</span></div>
+    <div class="ni" onclick="showScreen('s-mytrips')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M16 2v4M8 2v4M2 10h20"/></svg><span>My Trips</span></div>
+    <div class="nfab" onclick="showFab()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></div>
+    <div class="ni" onclick="showScreen('s-notifs')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><span>Alerts</span></div>
+    <div class="ni"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M6 20v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2"/></svg><span>Profile</span></div>
+  </div>
+  <div id="fab-sheet" class="shbg hidden">
+    <div class="shin">
+      <div class="shh"></div>
+      <div style="font-size:16px;font-weight:700;color:var(--txt);margin-bottom:14px">Create Itinerary</div>
+      <button class="btn btn-green" style="margin-bottom:9px" onclick="hideFab();startWizard()">💡 AI Travel Request</button>
+      <button class="btn btn-og" style="margin-bottom:9px" onclick="hideFab()">✏️ Manual Create</button>
+      <button class="btn btn-gray" onclick="hideFab()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- AI INFO -->
+<div id="s-ai-info" class="screen">
+  <div class="sb"><span>9:41</span></div>
+  <div class="topbar">
+    <div class="back" onclick="showScreen('s-home')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M19 12H5M12 5l-7 7 7 7"/></svg></div>
+    <div class="tbtitle">AI Travel Request</div>
+  </div>
+  <div class="scr" style="padding:14px 20px 30px">
+    <div style="text-align:center;margin-bottom:20px">
+      <div style="font-size:17px;font-weight:700;color:var(--txt);margin-bottom:3px">Our Features ✨</div>
+      <div style="font-size:12px;color:var(--txt3)">Everything you need for seamless work travel</div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:20px">
+      <div style="background:var(--navy);border-radius:13px;padding:14px"><div style="font-size:16px;margin-bottom:4px">🤖</div><div style="font-size:12px;font-weight:700;color:#fff;margin-bottom:2px">AI Powered</div><div style="font-size:10px;color:rgba(255,255,255,.7);line-height:1.4">Smart itineraries for your team</div></div>
+      <div style="background:var(--green);border-radius:13px;padding:14px"><div style="font-size:16px;margin-bottom:4px">⚡</div><div style="font-size:12px;font-weight:700;color:#fff;margin-bottom:2px">Efficient</div><div style="font-size:10px;color:rgba(255,255,255,.7);line-height:1.4">Done in under 2 minutes</div></div>
+      <div style="background:var(--blue);border-radius:13px;padding:14px"><div style="font-size:16px;margin-bottom:4px">📅</div><div style="font-size:12px;font-weight:700;color:#fff;margin-bottom:2px">Flexible</div><div style="font-size:10px;color:rgba(255,255,255,.7);line-height:1.4">Edit your itinerary anytime</div></div>
+      <div style="background:#7B5EA7;border-radius:13px;padding:14px"><div style="font-size:16px;margin-bottom:4px">✅</div><div style="font-size:12px;font-weight:700;color:#fff;margin-bottom:2px">Approval Flow</div><div style="font-size:10px;color:rgba(255,255,255,.7);line-height:1.4">Submitted for manager sign-off</div></div>
+    </div>
+    <button class="btn btn-green" onclick="startWizard()">Start Now →</button>
+  </div>
+</div>
+
+<!-- WIZARD -->
+<div id="s-wizard" class="screen">
+  <div class="hero">
+    <div class="hov"></div>
+    <div class="hc"><div class="htitle">AI Travel Request</div><div class="hsub">Submit your work travel request</div></div>
+    <div class="topbar" style="position:absolute;top:0;left:0;right:0;background:transparent">
+      <div class="back w" onclick="wizBack()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5"><path d="M19 12H5M12 5l-7 7 7 7"/></svg></div>
+      <div class="tbtitle w" id="wiz-steptitle">Step 1 of 6</div>
+      <div style="width:34px;height:34px;cursor:pointer;display:flex;align-items:center;justify-content:flex-end" onclick="showExit()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </div>
+    </div>
+  </div>
+  <div class="scr" style="padding:18px 20px 10px" id="wiz-body"></div>
+  <div style="padding:0 20px 30px;flex-shrink:0" id="wiz-footer"></div>
+  <div id="exit-modal" class="modalbg hidden">
+    <div class="modalc">
+      <div style="font-size:17px;font-weight:700;color:var(--txt);text-align:center;margin-bottom:6px">Are you sure to exit?</div>
+      <div style="font-size:13px;color:var(--txt3);text-align:center;margin-bottom:18px;line-height:1.5">Your progress will be lost.</div>
+      <button class="btn btn-green" style="margin-bottom:8px" onclick="hideExit()">No, keep going</button>
+      <button class="btn btn-red" onclick="showScreen('s-home')">Yes, exit</button>
+    </div>
+  </div>
+</div>
+
+<!-- LOADING -->
+<div id="s-loading" class="screen">
+  <div class="sb"><span>9:41</span></div>
+  <div class="hero"><div class="hov"></div><div class="hc"><div class="htitle">AI Travel Request</div><div class="hsub">Generating your itinerary...</div></div></div>
+  <div style="display:flex;overflow:hidden;flex-shrink:0;height:105px">
+    <div style="flex:1;background:url('https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&q=40') center/cover;opacity:.75"></div>
+    <div style="flex:1;background:url('https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=150&q=40') center/cover;opacity:.75"></div>
+    <div style="flex:1;background:url('https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=150&q=40') center/cover;opacity:.75"></div>
+  </div>
+  <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;gap:9px">
+    <div style="font-size:19px;font-weight:700;color:var(--txt)">Working in Progress</div>
+    <div style="font-size:13px;color:var(--txt3);line-height:1.5">Please wait while AI generates<br>your travel itinerary...</div>
+    <div class="spin" style="margin-top:10px"></div>
+  </div>
+  <div id="suc-ov" class="sucov hidden">
+    <div style="font-size:46px;margin-bottom:10px">🎉</div>
+    <div style="font-size:21px;font-weight:700;color:var(--txt);margin-bottom:5px">Request Submitted!</div>
+    <div style="font-size:13px;color:var(--txt3);line-height:1.5;margin-bottom:8px">Your itinerary has been created and submitted for approval. You'll be notified once approved.</div>
+    <div style="background:#FEF3E2;border:1px solid #F59E0B;border-radius:var(--rs);padding:9px 13px;margin-bottom:22px;text-align:left;width:100%">
+      <div style="font-size:12px;font-weight:600;color:#92400E">⏳ Pending Manager Approval</div>
+      <div style="font-size:11px;color:#92400E;margin-top:1px">Ben Muldoon will review your request</div>
+    </div>
+    <button class="btn btn-green" onclick="afterSubmit()">View My Trips →</button>
+  </div>
+</div>
+
+<!-- ITINERARY -->
+<div id="s-itin" class="screen">
+  <div style="height:185px;position:relative;flex-shrink:0;background:url('https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=600&q=70') center/cover">
+    <div style="position:absolute;inset:0;background:rgba(0,0,0,.52)"></div>
+    <div class="sb w" style="position:absolute;top:0;left:0;right:0"></div>
+    <div style="position:absolute;top:26px;left:14px;cursor:pointer;z-index:5" onclick="showScreen('s-mytrips')">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5"><path d="M19 12H5M12 5l-7 7 7 7"/></svg>
+    </div>
+    <div style="position:absolute;inset:0;padding:14px 17px;display:flex;flex-direction:column;justify-content:flex-end">
+      <div style="font-size:19px;font-weight:700;color:#fff;margin-bottom:5px" id="it-title">Gold Coast — Q2 Team Meeting</div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <div style="font-size:11px;color:rgba(255,255,255,.9)">👥 10 members</div>
+        <div style="font-size:11px;color:rgba(255,255,255,.9)">💰 $5,000</div>
+        <div style="font-size:11px;color:rgba(255,255,255,.9)">📅 Jul 1–5, 2025</div>
+      </div>
+    </div>
+  </div>
+  <div id="it-strip" style="padding:9px 13px;background:#FEF3E2;border-bottom:1px solid #F59E0B;font-size:12px;color:#92400E;flex-shrink:0">⏳ <strong>Pending approval</strong> — Ben Muldoon will review your request</div>
+  <div style="display:flex;gap:7px;padding:11px 13px;overflow-x:auto;scrollbar-width:none;flex-shrink:0;border-bottom:1px solid var(--border)" id="it-tabs"></div>
+  <div style="flex:1;overflow-y:auto;padding:13px" id="it-body"></div>
+</div>
+
+<!-- MY TRIPS -->
+<div id="s-mytrips" class="screen">
+  <div class="sb"><span>9:41</span></div>
+  <div style="padding:14px 20px 8px;flex-shrink:0">
+    <div style="font-size:19px;font-weight:700;color:var(--txt)">My Trips</div>
+    <div style="font-size:11px;color:var(--txt3);margin-top:1px">Your travel requests and itineraries</div>
+  </div>
+  <div class="scr">
+    <div style="padding:5px 20px 7px;font-size:10px;font-weight:700;color:var(--txt3);letter-spacing:.5px;text-transform:uppercase">Upcoming</div>
+    <div id="trip-list"><div style="margin:0 20px 20px;text-align:center;padding:18px;background:var(--bg2);border-radius:var(--r);color:var(--txt3);font-size:12px">No trips yet</div></div>
+  </div>
+  <div class="bnav">
+    <div class="ni" onclick="showScreen('s-home')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg><span>Discover</span></div>
+    <div class="ni active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M16 2v4M8 2v4M2 10h20"/></svg><span>My Trips</span></div>
+    <div class="nfab" onclick="showFab()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></div>
+    <div class="ni" onclick="showScreen('s-notifs')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><span>Alerts</span></div>
+    <div class="ni"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M6 20v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2"/></svg><span>Profile</span></div>
+  </div>
+</div>
+
+<!-- NOTIFICATIONS -->
+<div id="s-notifs" class="screen">
+  <div class="sb"><span>9:41</span></div>
+  <div class="topbar">
+    <div class="back" onclick="showScreen('s-home')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M19 12H5M12 5l-7 7 7 7"/></svg></div>
+    <div class="tbtitle">Notifications</div>
+  </div>
+  <div class="scr" style="padding-top:6px" id="notif-list">
+    <div style="text-align:center;padding:30px 20px;color:var(--txt3);font-size:12px">No notifications yet</div>
+  </div>
+</div>
+
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const MEMBERS=['Amanda','Belinda','Ben','Craig','Les','Matt Hilton','Mikel','Paul','Sarah','Stacey','Tom'];
+const PURPOSES=['Event / Race Coverage','Team Meeting','Conference','Client Visit','Training','Expo / Exhibition','Other'];
+let user={name:'',tripType:''};
+let ws=1; const WSTEPS=6;
+let wd={budget:{}};
+let calMode='from',calY=2025,calM=6;
+let trips=[],notifs=[];
+
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  $(id).classList.add('active');
+  if(id==='s-itin') buildItin();
+  if(id==='s-mytrips') renderTrips();
+  if(id==='s-notifs') renderNotifs();
+}
+
+function onMemberChange(){
+  const v=$('sel-member').value;
+  $('triptype-sec').classList.toggle('hidden',!v);
+  $('go-btn').disabled=true; $('go-btn').style.opacity='.4';
+  ['ct-solo','ct-team'].forEach(i=>{$(i).classList.remove('sel');$(i).querySelector('.chk').textContent='';});
+  user.tripType='';
+}
+function selTripType(t){
+  user.tripType=t;
+  ['ct-solo','ct-team'].forEach(i=>{$(i).classList.remove('sel');$(i).querySelector('.chk').textContent='';});
+  const el=$(t==='solo'?'ct-solo':'ct-team');
+  el.classList.add('sel'); el.querySelector('.chk').textContent='✓';
+  const ok=!!($('sel-member').value&&t);
+  $('go-btn').disabled=!ok; $('go-btn').style.opacity=ok?'1':'.4';
+}
+function goHome(){
+  user.name=$('sel-member').value;
+  const init=user.name.split(' ').map(w=>w[0]).join('').toUpperCase().slice(0,2);
+  $('h-avt').textContent=init; $('h-name').textContent=user.name;
+  $('h-team').textContent=user.tripType==='team'?'Oceania Team':'Solo Traveller';
+  showScreen('s-home');
+}
+
+function showFab(){$('fab-sheet').classList.remove('hidden');}
+function hideFab(){$('fab-sheet').classList.add('hidden');}
+
+function startWizard(){ws=1;wd={budget:{}};hideFab();showScreen('s-wizard');renderStep();}
+
+function dots(){
+  let h='';
+  for(let i=1;i<=WSTEPS;i++){
+    if(i>1) h+=`<div class="sl"></div>`;
+    let c=i<ws?'done':i===ws?'active':'';
+    h+=`<div class="sd ${c}">${i<ws?'✓':i}</div>`;
+  }
+  return h;
+}
+
+function renderStep(){
+  $('wiz-steptitle').textContent=`Step ${ws} of ${WSTEPS}`;
+  let h=`<div class="dots">${dots()}</div>`;
+
+  if(ws===1){
+    h+=`<div style="font-size:17px;font-weight:700;color:var(--txt);text-align:center;margin-bottom:4px">Event details</div>
+    <div style="font-size:12px;color:var(--txt3);text-align:center;margin-bottom:18px">Which event or trip are you travelling for?</div>
+    <div class="fl"><div class="flb">Event Name</div>
+    <select class="fs" id="w-event" onchange="wd.event=this.value">
+      <option value="">Select event...</option>
+      <option>Gold Coast Marathon</option><option>TCS Sydney Marathon</option>
+      <option>Melbourne Marathon</option><option>AMPSEA Conference</option>
+      <option>Brisbane Running Festival</option><option>Other (enter below)</option>
+    </select></div>
+    <div class="fl"><div class="flb">Event ID</div>
+    <div class="iico"><span class="iico-sym">#</span>
+    <input class="fi" type="number" placeholder="e.g. 104215" min="0" step="1" value="${wd.eventId||''}" oninput="wd.eventId=this.value.replace(/[^0-9]/g,'')"></div></div>
+    <div class="fl"><div class="flb">Destination City</div>
+    <div class="iico"><span class="iico-sym">📍</span>
+    <input class="fi" type="text" placeholder="e.g. Gold Coast, QLD" value="${wd.dest||''}" onchange="wd.dest=this.value"></div></div>`;
+  } else if(ws===2){
+    h+=`<div style="font-size:17px;font-weight:700;color:var(--txt);text-align:center;margin-bottom:4px">When are you travelling?</div>
+    <div style="font-size:12px;color:var(--txt3);text-align:center;margin-bottom:16px">Select your departure and return dates</div>`;
+    h+=renderCal();
+  } else if(ws===3){
+    h+=`<div style="font-size:17px;font-weight:700;color:var(--txt);text-align:center;margin-bottom:4px">Who's travelling?</div>
+    <div style="font-size:12px;color:var(--txt3);text-align:center;margin-bottom:16px">Solo trip or joining teammates?</div>`;
+    if(user.tripType==='team'){
+      if(!wd.companions) wd.companions=[];
+      MEMBERS.filter(m=>m!==user.name).forEach(m=>{
+        const s=wd.companions.includes(m);
+        h+=`<div class="cb ${s?'sel':''}" onclick="togComp('${m}',this)"><span>👤 ${m}</span><div class="chk">${s?'✓':''}</div></div>`;
+      });
+    } else {
+      wd.companions=[];
+      h+=`<div style="background:var(--green-bg);border-radius:var(--rs);padding:13px;text-align:center;color:var(--green);font-size:14px;font-weight:600">👤 Solo trip confirmed</div>`;
+    }
+  } else if(ws===4){
+    if(!wd.purposes) wd.purposes=[];
+    h+=`<div style="font-size:17px;font-weight:700;color:var(--txt);text-align:center;margin-bottom:4px">Purpose of travel</div>
+    <div style="font-size:12px;color:var(--txt3);text-align:center;margin-bottom:16px">Select all that apply</div>`;
+    PURPOSES.forEach(p=>{
+      const s=wd.purposes.includes(p);
+      h+=`<div class="cb ${s?'sel':''}" onclick="togPurp('${p}',this)"><span>${p}</span><div class="chk">${s?'✓':''}</div></div>`;
+    });
+  } else if(ws===5){
+    h+=`<div style="font-size:17px;font-weight:700;color:var(--txt);text-align:center;margin-bottom:4px">Budget breakdown</div>
+    <div style="font-size:12px;color:var(--txt3);text-align:center;margin-bottom:16px">Estimated costs in AUD</div>
+    <div class="frow">`;
+    [{k:'flights',l:'✈️ Flights'},{k:'insurance',l:'🛡️ Insurance'},{k:'accommodation',l:'🏨 Accommodation'},
+     {k:'carHire',l:'🚗 Car Hire'},{k:'parking',l:'🚕 Parking / Uber'},{k:'meals',l:'🍽️ Meals'},
+     {k:'other',l:'📎 Other'}].forEach(c=>{
+      h+=`<div class="fl"><div class="flb">${c.l}</div>
+      <div class="iico"><span class="iico-sym" style="font-size:10px;left:8px">$</span>
+      <input class="fi" style="padding-left:20px;font-size:13px" type="number" placeholder="0" value="${wd.budget[c.k]||''}" oninput="wd.budget['${c.k}']=this.value;updTotal()"></div></div>`;
+    });
+    h+=`</div><div style="background:var(--bg2);border-radius:var(--rs);padding:9px 12px;display:flex;justify-content:space-between;align-items:center;margin-top:2px">
+      <span style="font-size:12px;font-weight:600;color:var(--txt2)">Estimated Total</span>
+      <span style="font-size:14px;font-weight:700;color:var(--navy)" id="btotal">$${calcTotal()}</span></div>`;
+  } else if(ws===6){
+    h+=`<div style="font-size:17px;font-weight:700;color:var(--txt);text-align:center;margin-bottom:4px">Additional details</div>
+    <div style="font-size:12px;color:var(--txt3);text-align:center;margin-bottom:16px">Any notes or special requirements?</div>
+    <div class="fl"><div class="flb">Notes / Special Requests</div>
+    <textarea class="ft" style="height:80px" placeholder="e.g. Dietary requirements, preferred airlines..." onchange="wd.notes=this.value">${wd.notes||''}</textarea></div>
+    <div style="background:var(--bg2);border-radius:var(--rs);padding:13px;margin-top:4px">
+      <div style="font-size:10px;font-weight:700;color:var(--txt2);margin-bottom:7px;text-transform:uppercase;letter-spacing:.5px">Summary</div>
+      <div style="font-size:12px;color:var(--txt3);line-height:1.9">
+        <div>👤 <strong style="color:var(--txt)">${user.name}</strong></div>
+        <div>📍 <strong style="color:var(--txt)">${wd.dest||'—'}</strong></div>
+        <div>🎫 <strong style="color:var(--txt)">${wd.event||'—'}</strong>${wd.eventId?' ('+wd.eventId+')':''}</div>
+        <div>📅 <strong style="color:var(--txt)">${wd.from||'—'} → ${wd.to||'—'}</strong></div>
+        <div>🎯 <strong style="color:var(--txt)">${(wd.purposes||[]).join(', ')||'—'}</strong></div>
+        <div>💰 <strong style="color:var(--txt)">$${calcTotal()} AUD total</strong></div>
+      </div></div>`;
+  }
+
+  $('wiz-body').innerHTML=h;
+  $('wiz-footer').innerHTML=`<button class="btn btn-green" onclick="${ws===WSTEPS?'submitWiz()':'wizNext()'}">${ws===WSTEPS?'Submit Request →':'Next →'}</button>`;
+  if(ws===1&&wd.event){const s=$('w-event');if(s)s.value=wd.event;}
+}
+
+function calcTotal(){return Object.values(wd.budget||{}).reduce((s,v)=>s+(parseFloat(v)||0),0).toFixed(0);}
+function updTotal(){const el=$('btotal');if(el)el.textContent='$'+calcTotal();}
+function togComp(n,el){if(!wd.companions)wd.companions=[];const i=wd.companions.indexOf(n);if(i>-1)wd.companions.splice(i,1);else wd.companions.push(n);el.classList.toggle('sel');el.querySelector('.chk').textContent=wd.companions.includes(n)?'✓':'';}
+function togPurp(p,el){if(!wd.purposes)wd.purposes=[];const i=wd.purposes.indexOf(p);if(i>-1)wd.purposes.splice(i,1);else wd.purposes.push(p);el.classList.toggle('sel');el.querySelector('.chk').textContent=wd.purposes.includes(p)?'✓':'';}
+function wizNext(){if(ws===1){const s=$('w-event'),d=$('wiz-body').querySelectorAll('.fi');if(s)wd.event=s.value;if(d[0])wd.eventId=d[0].value;if(d[1])wd.dest=d[1].value;}ws=Math.min(WSTEPS,ws+1);renderStep();}
+function wizBack(){if(ws===1){showExit();return;}ws--;renderStep();}
+function showExit(){$('exit-modal').classList.remove('hidden');}
+function hideExit(){$('exit-modal').classList.add('hidden');}
+
+function renderCal(){
+  const days=['Su','Mo','Tu','We','Th','Fr','Sa'];
+  const fd=new Date(calY,calM,1).getDay(),dm=new Date(calY,calM+1,0).getDate();
+  let g='';days.forEach(d=>g+=`<div class="cdow">${d}</div>`);
+  for(let i=0;i<fd;i++)g+=`<div class="cday other"></div>`;
+  for(let d=1;d<=dm;d++){
+    const ds=`${calY}-${String(calM+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    let c='';if(ds===wd.from||ds===wd.to)c='sel';else if(wd.from&&wd.to&&ds>wd.from&&ds<wd.to)c='rng';
+    g+=`<div class="cday ${c}" onclick="calSel('${ds}')">${d}</div>`;
+  }
+  const fl=wd.from?wd.from.slice(5).replace('-','/'):'Select';
+  const tl=wd.to?wd.to.slice(5).replace('-','/'):'Select';
+  return `<div class="caltog">
+    <div class="caltab ${calMode==='from'?'active':''}" onclick="calMode='from';renderStep()">From: ${fl}</div>
+    <div class="caltab ${calMode==='to'?'active':''}" onclick="calMode='to';renderStep()">To: ${tl}</div>
+  </div>
+  <div class="calh"><div class="caln" onclick="calNav(-1)">‹</div><span>${MONTHS[calM]} ${calY}</span><div class="caln" onclick="calNav(1)">›</div></div>
+  <div class="calg">${g}</div>`;
+}
+function calNav(d){calM+=d;if(calM>11){calM=0;calY++;}if(calM<0){calM=11;calY--;}renderStep();}
+function calSel(ds){if(calMode==='from'){wd.from=ds;calMode='to';}else{wd.to=ds;}renderStep();}
+
+async function submitWiz(){
+  showScreen('s-loading');
+  const trip={id:Date.now(),title:(wd.dest||'Trip')+(wd.event?' — '+wd.event:''),dest:wd.dest||'',event:wd.event||'',eventId:wd.eventId||'',from:wd.from||'',to:wd.to||'',traveller:user.name,companions:wd.companions||[],purposes:wd.purposes||[],budget:calcTotal(),budgetBreakdown:{...wd.budget},notes:wd.notes||'',status:'pending',submitted:new Date().toLocaleString()};
+  trips.push(trip);
+  addNotif({icon:'⏳',bg:'#FEF3E2',title:'Request submitted — pending approval',body:`${trip.title} submitted to Ben Muldoon for approval.`,time:'Just now',unread:true});
+  updateBanner(trip); updateHomeCard(trip);
+  await writeToSheet(trip);
+  setTimeout(()=>$('suc-ov').classList.remove('hidden'),2600);
+}
+
+async function writeToSheet(trip){
+  const ENDPOINT='https://script.google.com/macros/s/AKfycbwleerCtQqR3pD22ObNkLmce947ekB2SEHsI7h08hIywFtbvNKk3VloVxqjms6KabwB/exec';
+  try{
+    // Use a form-encoded POST — Apps Script handles this more reliably than JSON body
+    await fetch(ENDPOINT,{
+      method:'POST',
+      mode:'no-cors',
+      body: JSON.stringify(trip)
+    });
+    console.log('Sheet write sent ✓');
+  }catch(e){
+    console.warn('Sheet write error:',e);
+  }
+}
+
+function afterSubmit(){$('suc-ov').classList.add('hidden');showScreen('s-mytrips');setTimeout(()=>simulateApproval(),6000);}
+
+function simulateApproval(){
+  if(!trips.length)return;
+  const t=trips[trips.length-1]; t.status='approved';
+  addNotif({icon:'✅',bg:'#EEF3E8',title:'Travel request approved!',body:`Your trip to ${t.dest} has been approved by Ben Muldoon.`,time:'Just now',unread:true});
+  updateBanner(t); updateHomeCard(t); renderTrips();
+  $('nbadge').style.display='flex';
+}
+
+function updateBanner(t){
+  const b=$('ap-banner'); b.classList.remove('hidden');
+  if(t.status==='approved'){
+    b.className='apbanner ok';
+    b.innerHTML=`<div style="width:7px;height:7px;border-radius:50%;background:var(--green);margin-top:4px;flex-shrink:0"></div><div><div style="font-size:13px;font-weight:600;color:var(--green)">✅ Travel request approved!</div><div style="font-size:11px;color:var(--green);margin-top:1px">${t.title} · Tap to view</div></div>`;
+    const strip=$('it-strip');if(strip){strip.style.background='var(--green-bg)';strip.style.borderColor='var(--green)';strip.style.color='var(--green)';strip.innerHTML='✅ <strong>Approved</strong> by Ben Muldoon — ready to go!';}
+  } else {
+    b.className='apbanner wait';
+    b.innerHTML=`<div style="width:7px;height:7px;border-radius:50%;background:#F59E0B;margin-top:4px;flex-shrink:0"></div><div><div style="font-size:13px;font-weight:600;color:#92400E">⏳ Travel request pending approval</div><div style="font-size:11px;color:#92400E;margin-top:1px">${t.title} · Submitted ${t.submitted}</div></div>`;
+  }
+}
+
+function updateHomeCard(t){
+  const pm={pending:'po',approved:'pg',rejected:'pr'};
+  const lm={pending:'⏳ Pending Approval',approved:'✅ Approved',rejected:'❌ Rejected'};
+  $('home-trips').innerHTML=`<div style="margin:0 20px 8px;background:var(--bg);border:1px solid var(--border);border-radius:var(--r);overflow:hidden;cursor:pointer" onclick="showScreen('s-itin')">
+    <div style="height:65px;background:url('https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=300&q=40') center/cover"></div>
+    <div style="padding:9px 12px">
+      <div style="font-size:13px;font-weight:700;color:var(--txt)">${t.title}</div>
+      <div style="font-size:11px;color:var(--txt3)">${t.from||'—'} → ${t.to||'—'} · ${user.tripType==='team'?(t.companions.length+1)+' people':'Solo'}</div>
+      <div class="pill ${pm[t.status]}">${lm[t.status]}</div>
+    </div></div>`;
+}
+
+function renderTrips(){
+  if(!trips.length)return;
+  const t=trips[trips.length-1];
+  const pm={pending:'po',approved:'pg',rejected:'pr'};
+  const lm={pending:'⏳ Pending Approval',approved:'✅ Approved',rejected:'❌ Rejected'};
+  $('trip-list').innerHTML=`<div class="tcard" onclick="showScreen('s-itin')">
+    <div class="tcimg" style="background:url('https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=400&q=50') center/cover"></div>
+    <div class="tcbody">
+      <div class="tctitle">${t.title}</div>
+      <div class="tcmeta">${t.from||'—'} → ${t.to||'—'} · ${t.event||''} ${t.eventId?'('+t.eventId+')':''}</div>
+      <div style="font-size:11px;color:var(--txt3);margin-top:2px">Budget: $${t.budget} AUD · ${user.name}</div>
+      <div class="pill ${pm[t.status]}">${lm[t.status]}</div>
+      ${t.status==='pending'?`<div style="font-size:10px;color:var(--txt3);margin-top:3px">Submitted ${t.submitted} · Awaiting Ben Muldoon</div>`:''}
+      ${t.status==='approved'?`<div style="font-size:10px;color:var(--green);margin-top:3px">Approved ✓ — tap to view itinerary</div>`:''}
+    </div></div>`;
+}
+
+function addNotif(n){notifs.unshift(n);renderNotifs();}
+function renderNotifs(){
+  if(!notifs.length)return;
+  $('notif-list').innerHTML=notifs.map(n=>`<div class="nitem">
+    <div class="nico" style="background:${n.bg}">${n.icon}</div>
+    <div style="flex:1"><div style="font-size:13px;font-weight:600;color:var(--txt);margin-bottom:2px">${n.title}</div>
+    <div style="font-size:12px;color:var(--txt3);line-height:1.4">${n.body}</div>
+    <div style="font-size:10px;color:var(--txt3);margin-top:2px">${n.time}</div></div>
+    ${n.unread?'<div style="width:7px;height:7px;border-radius:50%;background:var(--blue);margin-top:4px;flex-shrink:0"></div>':''}</div>`).join('');
+}
+
+const ITIN=[
+  {label:'Day 1 · 1 Jul',acts:[{n:'Arrivals — Gold Coast',t:'Staggered from 10:30am',c:'Pre-booked flights',img:'https://images.unsplash.com/photo-1436491865332-7a61a109cc05?w=200&q=40'},{n:'Meriton Broadbeach Check-in',t:'From 2:00 PM',c:'Accommodation pre-booked',img:'https://images.unsplash.com/photo-1566073771259-6a8506099945?w=200&q=40'},{n:'Welcome Dinner',t:'7:00 PM',c:'Team expense',img:'https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=200&q=40'}],gaps:['Transfer to hotel','Walk to restaurant']},
+  {label:'Day 2 · 2 Jul',acts:[{n:'Work from hotel — morning',t:'9:00 AM – 1:00 PM',c:'N/A',img:'https://images.unsplash.com/photo-1497366216548-37526070297c?w=200&q=40'},{n:'Q2 Team Meeting',t:'2:00 PM – 5:00 PM',c:'Conference Room',img:'https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=200&q=40'},{n:'AMPSEA Welcome Drinks',t:'5:00 PM',c:'Included',img:'https://images.unsplash.com/photo-1470337458703-46ad1756a187?w=200&q=40'}],gaps:['On-site','Walk to venue']},
+  {label:'Day 3 · 3 Jul',acts:[{n:'AMPSEA Conference',t:'8:30 AM – 6:00 PM',c:'Registered',img:'https://images.unsplash.com/photo-1475721027785-f74eccf877e2?w=200&q=40'}],gaps:[]},
+  {label:'Day 4 · 4 Jul',acts:[{n:'GC Marathon Expo',t:'8:30 AM',c:'Free entry',img:'https://images.unsplash.com/photo-1530549387789-4c1017266635?w=200&q=40'},{n:'Half / 10km / 5km Races',t:'Race day',c:'Pre-registered',img:'https://images.unsplash.com/photo-1476480862126-209bfaa8edc8?w=200&q=40'}],gaps:['Walk to start']},
+  {label:'Day 5 · 5 Jul',acts:[{n:'Gold Coast Marathon',t:'5:30 AM start',c:'Pre-registered',img:'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=200&q=40'},{n:'Check-out & Departures',t:'Various',c:'Pre-booked',img:'https://images.unsplash.com/photo-1436491865332-7a61a109cc05?w=200&q=40'}],gaps:['From race finish']},
+];
+function buildItin(){
+  let tabs='<div style="flex-shrink:0;padding:5px 12px;border-radius:20px;font-size:11px;font-weight:600;background:var(--navy);color:#fff;cursor:pointer" onclick="showDay(null,this)">All</div>';
+  ITIN.forEach((_,i)=>tabs+=`<div style="flex-shrink:0;padding:5px 12px;border-radius:20px;font-size:11px;font-weight:600;color:var(--txt3);background:var(--bg2);cursor:pointer" onclick="showDay(${i},this)">Day ${i+1}</div>`);
+  $('it-tabs').innerHTML=tabs;
+  $('it-body').innerHTML=ITIN.map(dayHTML).join('');
+}
+function showDay(idx,el){
+  $('it-tabs').querySelectorAll('div').forEach(t=>{t.style.background=t===el?'var(--navy)':'var(--bg2)';t.style.color=t===el?'#fff':'var(--txt3)';});
+  $('it-body').innerHTML=idx===null?ITIN.map(dayHTML).join(''):dayHTML(ITIN[idx]);
+}
+function dayHTML(d){
+  let h=`<div style="margin-bottom:18px"><div style="display:flex;align-items:center;gap:8px;margin-bottom:9px"><div style="width:13px;height:13px;border-radius:50%;background:var(--navy);flex-shrink:0"></div><div style="font-size:13px;font-weight:700;color:var(--txt)">${d.label}</div></div>`;
+  d.acts.forEach((a,j)=>{
+    h+=`<div style="background:var(--bg);border:1px solid var(--border);border-radius:var(--rs);padding:9px;display:flex;gap:9px;margin-bottom:7px">
+      <div style="width:62px;height:62px;border-radius:7px;overflow:hidden;background:var(--green-bg);flex-shrink:0"><img src="${a.img}" style="width:100%;height:100%;object-fit:cover" loading="lazy" onerror="this.style.opacity=0"></div>
+      <div style="flex:1"><div style="font-size:13px;font-weight:600;color:var(--txt);margin-bottom:3px">${a.n}</div>
+      <div style="font-size:10px;color:var(--txt3);line-height:1.7"><span>🕐 ${a.t}</span><br><span>💰 ${a.c}</span></div></div></div>`;
+    if(d.gaps[j]) h+=`<div style="display:flex;align-items:center;gap:5px;padding:2px 5px 2px 11px;font-size:10px;color:var(--txt3);margin-bottom:3px">🚶 ${d.gaps[j]}</div>`;
+  });
+  return h+'</div>';
+}
+</script>
+</body>
+</html>
